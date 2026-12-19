@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Plane Radar · eWeLink CUBE</title>
+    <link rel="stylesheet" href="/vendor/leaflet.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/vendor/leaflet.js"></script>
+  </head>
+  <body class="manage">
+    <main id="console">
+      <header class="brand">
+        <div class="logo" aria-hidden="true">✈︎</div>
+        <div>
+          <h1>Plane Radar</h1>
+          <small>eWeLink CUBE</small>
+        </div>
+        <a id="backToCard" hidden href="/card/web" data-en="‹ Radar">‹ 返回雷达</a>
+        <button id="language">English</button>
+      </header>
+      <div id="error" role="alert"></div>
+      <section id="admin" hidden>
+        <div class="columns">
+          <div class="overview">
+            <small id="previewNote" hidden data-en="Preview and list still use the last saved area."
+              >雷达和列表仍显示上次保存的范围。</small
+            >
+            <iframe title="Plane Radar" id="preview"></iframe>
+            <details class="box" open>
+              <summary data-en="Aircraft in range">范围内飞机</summary>
+              <p id="flightStatus"></p>
+              <div id="aircraft"></div>
+            </details>
+            <p class="credits">
+              Plane Radar · v0.1.1<br />
+              <span data-en="Personal, non-commercial use. Data may be delayed."
+                >供个人非商业使用。数据可能延迟。</span
+              >
+              <br /><a href="https://adsb.fi/" target="_blank" rel="noopener">adsb.fi</a> ·
+              <a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> ·
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
+              <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>
+            </p>
+          </div>
+          <div class="sections">
+            <details class="box" id="locationPanel" open>
+              <summary data-en="Radar centre">雷达中心</summary>
+              <p id="current" role="status"><strong id="areaState"></strong><span id="area"></span></p>
+              <form id="lookup">
+                <div class="line">
+                  <input
+                    id="query"
+                    aria-label="城市或机场 / City or airport"
+                    required
+                    maxlength="100"
+                  /><button data-en="Search">搜索</button>
+                </div>
+              </form>
+              <small
+                data-en="Airport index on device. Place searches go to Open-Meteo. Avoid private addresses."
+                >机场索引保存在本地。地名搜索会发送至 Open-Meteo，请勿填写私人住址。</small
+              >
+              <p id="searchNote" role="status"></p>
+              <div id="results"></div>
+              <div class="line wrap">
+                <button id="mapButton" data-en="Choose on map">地图选点</button
+                ><button id="locate" data-en="Use my location">使用当前位置</button>
+              </div>
+              <div id="map" hidden></div>
+              <div id="centerAction" class="line wrap" hidden>
+                <small data-en="Save all settings and use this centre for adsb.fi queries."
+                  >将保存所有设置，并用此坐标向 adsb.fi 查询航班。</small
+                >
+                <button type="button" class="primary" id="saveCenter" data-en="Confirm and save">
+                  确认并保存
+                </button>
+              </div>
+              <small
+                id="mapNote"
+                hidden
+                data-en="Tap the map or drag the pin. Map tiles load from OpenStreetMap."
+                >点地图或拖动标记可移动中心，地图由 OpenStreetMap 提供。</small
+              >
+              <details id="manual">
+                <summary data-en="Enter coordinates">手动输入坐标</summary>
+                <div class="line">
+                  <input
+                    id="pair"
+                    placeholder="31.1434, 121.805"
+                    aria-label="纬度, 经度 / Latitude, longitude"
+                  /><button id="usePair" data-en="Use">采用</button>
+                </div>
+                <small data-en="Decimal degrees, latitude then longitude (WGS84)"
+                  >依次填写纬度、经度，使用 WGS84 十进制度。</small
+                >
+              </details>
+              <div id="basic"></div>
+              <small
+                data-en="Only one centre is stored. Saving a new centre replaces the previous one."
+                >雷达只保留一个地点，保存新地点会替换原地点。</small
+              >
+            </details>
+            <details class="box" open>
+              <summary data-en="Display &amp; units">显示与单位</summary>
+              <div id="display"></div>
+            </details>
+            <details class="box">
+              <summary data-en="Motion &amp; rotation">动画与轮播</summary>
+              <div id="motion"></div>
+            </details>
+            <details class="box">
+              <summary data-en="Filters &amp; refresh">飞机筛选与刷新</summary>
+              <div id="filter"></div>
+            </details>
+            <div id="saveBar">
+              <button id="reset" data-en="Reset display">恢复默认显示</button
+              ><button class="primary" id="save" data-en="Save settings">保存设置</button>
+            </div>
+            <details class="box" id="cube">
+              <summary data-en="Connect to CUBE">连接 CUBE</summary>
+              <label
+                ><span data-en="Gateway URL">网关地址</span
+                ><input id="origin" placeholder="http://192.168.1.10"
+              /></label>
+              <label
+                ><span data-en="Add-on URL accessible from CAST">CAST 能访问的插件地址</span
+                ><input id="base" placeholder="http://192.168.1.10:3096"
+              /></label>
+              <p id="connection"></p>
+              <div class="line wrap">
+                <button id="authorize" data-en="Request access">申请授权</button
+                ><button id="sync" class="primary" data-en="Sync card">同步卡片</button>
+              </div>
+              <small
+                data-en="Approve in CUBE, request access again, then sync. Select Plane Radar in the CAST editor."
+                >在 CUBE 确认后再次申请授权，再同步卡片。到 CAST 编辑器选择 Plane Radar。</small
+              >
+            </details>
+          </div>
+        </div>
+      </section>
+      <div id="feedback" role="status"></div>
+    </main>
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>

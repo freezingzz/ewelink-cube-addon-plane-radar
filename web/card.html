@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Plane Radar</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="player">
+    <main id="card">
+      <header>
+        <strong id="name">Plane Radar</strong><b id="total"></b><small id="age"></small>
+        <a id="settings" target="_blank" rel="noopener" href="/manage" hidden>设置</a>
+      </header>
+      <div id="content">
+        <div id="plot">
+          <canvas id="scope" role="img" aria-label="Radar"></canvas>
+          <span id="radius"></span>
+          <span id="source">adsb.fi</span>
+        </div>
+        <div id="info">
+          <div id="notice" role="status"></div>
+          <div id="rows"></div>
+        </div>
+      </div>
+    </main>
+    <template id="row">
+      <div class="flight">
+        <div><b></b><small></small><strong></strong></div>
+        <div><span></span><span></span><span></span></div>
+      </div>
+    </template>
+    <script type="module" src="/card.js"></script>
+  </body>
+</html>

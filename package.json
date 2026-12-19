@@ -1,0 +1,16 @@
+{
+  "name": "ewelink-cube-addon-plane-radar",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "python3 test/browser.py"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}
