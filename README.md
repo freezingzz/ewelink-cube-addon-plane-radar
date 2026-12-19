@@ -20,22 +20,21 @@ The green aircraft matches the highlighted details. Read the callsign, aircraft 
 - You need a CUBE gateway with Docker / Add-on and Custom Cards, access to its web console and a browser on the same network. The add-on needs internet access to retrieve flights.
 - **Use a trusted LAN only.** The settings page opens without a separate password. Anyone who can reach the port can view and change your centre and settings. Keep the port off the public internet.
 - Flight data is for [personal, non-commercial use](https://github.com/adsbfi/opendata). Coverage and freshness vary. Use the display for interest only. Never rely on it for navigation or safety decisions.
-- Already running the add-on? See [Upgrade from 0.1.0](#upgrade-from-010).
 
 ### Install in CUBE
 
 In **Docker / Add-on**, search for `byteandscrew/ewelink-cube-addon-plane-radar`. Download **`0.1.1`** to pin this version or **`latest`** to get the current stable image. Both support Linux ARM64 and AMD64.
 
-Under **Add-on → Volumes**, create a dedicated writable volume called `plane-radar-data`. If you are upgrading, select the existing Plane Radar volume. Return to the downloaded image, choose **Run** and expand **Optional settings**.
+Open **Run** for the downloaded image and expand **Optional settings**. **Only the network type and the two port fields need to be set.**
 
 | Setting | Left or single field | Right field |
 | --- | --- | --- |
 | Network type | Select `bridge` | — |
 | Port (TCP) | Host port — enter `3096` | Add-on port — enter `3096` |
-| Volume | Host volume — select `plane-radar-data` | Add-on volume — enter `/data` |
+| Volume | Host volume — leave blank | Add-on volume — leave blank |
 | Show advanced settings | Leave off. No extra environment variables or privileged mode required. | — |
 
-Use one port row and one volume row. Enter only digits in the port fields. You may choose a different host volume name. Keep the container path `/data`.
+Use one port row. Enter numbers only. Leave both volume fields empty. You can skip volume creation and the **+** buttons.
 
 Click **Run**. On the same LAN, open `http://<CUBE-IP>:3096/`, replacing `<CUBE-IP>` with the gateway's local IP address. The management page should show **Plane Radar · v0.1.1**.
 
@@ -75,26 +74,21 @@ Keep the CUBE console open in another tab. Expand **Connect to CUBE**. Suppose t
 | Motion & rotation | Turn the radar sweep on or off, adjust its period, set trail duration and choose how many of the closest aircraft to rotate. |
 | Filters & refresh | Include ground traffic, set altitude limits or change the feed interval. The default is five seconds. Open cards share one feed. The sweep is a visual effect. |
 
-### Upgrade from 0.1.0
-
-Back up the data volume and note the current host port. Download `0.1.1`. Stop the old instance before starting the new one with the **same volume at `/data` and the same host port**. Keep the volume if CUBE asks whether to delete data. Check the version on the management page, your saved centre and the existing CAST panel. If rollback is necessary, stop the new instance and run `0.1.0` with the backup and original mapping.
-
 ### Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| A pin appears but the radar still uses the old area | Check for **Unsaved**. Click **Confirm and save**. On 0.1.0, scroll below **Filters & refresh** to **Save settings**. |
+| A pin appears but the radar still uses the old area | Check for **Unsaved**. Click **Confirm and save**. |
 | No aircraft nearby | The query succeeded. Try a larger radius near a busy airport and clear altitude filters. Ground traffic is off by default. |
 | Feed offline or stale data | Check the gateway's outbound network access to `opendata.adsb.fi` and the age indicator. Old targets expire. Map access and flight data use different services. |
 | The card is blank or keeps loading | Open the add-on URL on the actual display. Check the host port, LAN access and whether the browser blocks HTTP content inside an HTTPS page. |
 | Sync reports an address or size conflict | Check the existing card, registered URL and supported CUBE sizes. Restore the original address if possible. Sync will not overwrite a conflicting card. Record panel positions before changing a registration. |
-| Settings vanish after restart | Check that the same writable host volume is mounted at `/data`. Avoid running two instances against one volume. |
 
 ### Privacy and compatibility
 
-The volume holds the centre, preferences, CUBE authorization and card registration. Keep the volume and backups private. Short flight trails stay in memory. [adsb.fi](https://adsb.fi/) receives the saved coordinates and query distance. Airport lookup uses a local index. Place searches may send text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api). Avoid private street addresses. The browser requests map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright). See [data sources and credits](CREDITS.md).
+Plane Radar stores the centre, preferences, CUBE authorization and card registration locally. Back up these settings before deleting or recreating the container. A new container may start with fresh settings. Short flight trails stay in memory. [adsb.fi](https://adsb.fi/) receives the saved coordinates and query distance. Airport lookup uses a local index. Place searches may send text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api). Avoid private street addresses. The browser requests map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright). See [data sources and credits](CREDITS.md).
 
-The Web and CAST integration was tested with a CUBE OS 2.15.0 VM and a service on the same LAN. Version 0.1.1 was checked separately in Linux containers and Chrome with simulated flights. A full upgrade inside CUBE and physical display testing remain unverified.
+The Web and CAST integration was tested with a CUBE OS 2.15.0 VM and a service on the same LAN. Version 0.1.1 was checked separately in Linux containers and Chrome with simulated flights. Physical displays have not been tested with this version.
 
 [Report a problem](https://github.com/freezingzz/ewelink-cube-addon-plane-radar/issues) with the CUBE version, image tag, architecture, steps and expected result. Redact locations, credentials and private addresses.
 
@@ -118,22 +112,21 @@ The Web and CAST integration was tested with a CUBE OS 2.15.0 VM and a service o
 - 准备一台支持 Docker / Add-on 和自定义卡片的 CUBE 网关，以及同一局域网内的浏览器。需要能登录网关控制台，插件要能联网获取航班。
 - **只在可信局域网使用。** 管理页无需另设密码，能访问端口的设备均能查看和修改位置与设置。请勿将该端口开放到公网。
 - 按 [adsb.fi 使用条件](https://github.com/adsbfi/opendata)，航班数据仅供个人非商业使用。覆盖范围和时效受接收条件影响，仅供兴趣展示，切勿用于导航或安全决策。
-- 已安装旧版可直接看[从 0.1.0 升级](#从-010-升级)。
 
 ### 在 CUBE 安装
 
 在 CUBE 的 **Docker / Add-on（插件）** 中搜索 `byteandscrew/ewelink-cube-addon-plane-radar`。选择 **`0.1.1`** 下载本版，或选择 **`latest`** 下载当前稳定版。支持 Linux ARM64 和 AMD64。
 
-首次安装到「插件 → 卷 → 创建卷」新建专用的可写卷 `plane-radar-data`。升级时选回原来的飞行雷达卷。回到下载好的镜像，点「运行」，展开「可选配置」。
+找到下载好的镜像，点「运行」，展开「可选配置」。**只需选择网络类型，填写左右两个端口号。**
 
 | 界面项目 | 左侧或单项 | 右侧 |
 | --- | --- | --- |
 | 网络类型 | 选 `bridge` | — |
 | 端口（TCP） | 主机端口号填 `3096` | Add-on 端口号填 `3096` |
-| 卷 | 主机卷选 `plane-radar-data` | Add-on卷填 `/data` |
+| 卷 | 主机卷留空 | Add-on卷留空 |
 | 显示高级设置 | 保持关闭，无需额外环境变量或特权 | — |
 
-端口和卷各填一行，不用再点「＋」。端口框只填数字。主机卷的名字可以自定，右侧容器内路径固定填 `/data`。
+端口只填一行，两个框都只填数字。无需创建或选择卷，也不用点「＋」。
 
 点「运行」，用同一局域网的浏览器打开 `http://<CUBE-IP>:3096/`，把 `<CUBE-IP>` 替换成网关的局域网 IP。能看到管理页和 **Plane Radar · v0.1.1** 就说明服务已启动。
 
@@ -173,26 +166,21 @@ The Web and CAST integration was tested with a CUBE OS 2.15.0 VM and a service o
 | 动画与轮播 | 开关雷达扫描，调整扫描周期、轨迹保留时间、轮播间隔和参与轮播的飞机数量。 |
 | 飞机筛选与刷新 | 包含地面飞机、设置高度上下限、调整航班刷新间隔。默认每 5 秒更新一次，多个屏幕共享查询结果。扫描动画速度与数据刷新间隔相互独立。 |
 
-### 从 0.1.0 升级
-
-先备份数据卷并记下主机端口，下载 `0.1.1`。停止旧实例，再用**同一个主机卷、同一个 `/data` 挂载路径和原主机端口**启动新版。遇到是否清除数据的提示时保留原卷。核对管理页版本、已保存地点和原有 CAST 面板。需要回退时，停止新版，用原端口和升级前的卷备份启动 `0.1.0`。
-
 ### 常见问题
 
 | 现象 | 如何处理 |
 | --- | --- |
-| 地图已有蓝点，预览仍显示旧范围 | 查看是否标着「待保存」。点「确认并保存」。若还在使用 0.1.0，请滚动到「飞机筛选与刷新」下方点「保存设置」。 |
+| 地图已有蓝点，预览仍显示旧范围 | 查看是否标着「待保存」。点「确认并保存」。 |
 | 附近暂无飞机 | 本次查询成功。可选繁忙机场、扩大半径，或清除高度筛选。默认隐藏地面飞机。 |
 | 数据源不可用或数据已过期 | 查看更新时间，检查网关能否访问 `opendata.adsb.fi`。旧目标会过期清除。地图和航班由不同服务提供。 |
 | 卡片空白或一直加载 | 在播放设备上直接打开插件地址。检查主机端口、局域网互通，以及浏览器是否拦截 HTTPS 页面中的 HTTP 内容。 |
 | 同步提示地址或尺寸冲突 | 先核对原卡、登记地址及 CUBE 支持的尺寸。优先恢复旧地址。插件不会自动覆盖有冲突的卡片，调整登记前请记录面板位置。 |
-| 重启后丢失设置 | 检查是否仍将同一可写卷挂载到 `/data`。避免两个实例同时写一个卷。 |
 
 ### 数据与兼容性
 
-专用卷保存地点、偏好、网关授权和卡片登记，请保护好该卷及备份。短轨迹只保存在内存中。[adsb.fi](https://adsb.fi/) 会收到已保存的中心坐标及查询距离。机场索引保存在本地。地名搜索可能将关键词发给 [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api)，请勿输入私人住址。浏览器会向 [OpenStreetMap](https://www.openstreetmap.org/copyright) 请求所查看区域的地图。另见[数据来源与署名](CREDITS.md)。
+插件在本地保存地点、偏好、网关授权和卡片登记。删除或重建容器前请备份这些设置，新容器可能需要重新配置。短轨迹只保存在内存中。[adsb.fi](https://adsb.fi/) 会收到已保存的中心坐标及查询距离。机场索引保存在本地。地名搜索可能将关键词发给 [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api)，请勿输入私人住址。浏览器会向 [OpenStreetMap](https://www.openstreetmap.org/copyright) 请求所查看区域的地图。另见[数据来源与署名](CREDITS.md)。
 
-Web 与 CAST 曾在 CUBE OS 2.15.0 虚拟机和同一局域网的插件服务之间联调。0.1.1 单独进行了 Linux 容器测试和 Chrome 模拟航班验证。本版尚未在 CUBE 内完成整套升级验证，也未复测实体屏幕。
+Web 与 CAST 曾在 CUBE OS 2.15.0 虚拟机和同一局域网的插件服务之间联调。0.1.1 单独进行了 Linux 容器测试和 Chrome 模拟航班验证。本版尚未复测实体屏幕。
 
 [反馈问题](https://github.com/freezingzz/ewelink-cube-addon-plane-radar/issues)时请提供 CUBE 版本、镜像标签、架构、操作步骤和预期结果。截图、日志中请隐藏位置、凭证和私人地址。
 
@@ -219,11 +207,11 @@ python3 -m pip install playwright
 npm run test:browser
 ```
 
-Local Docker build and check / 本机容器构建与验证
+Temporary Docker test. Settings are discarded when the container exits. / 本机临时容器测试，退出后清除测试设置。
 
 ```sh
 docker build -t plane-radar:local .
-docker run --rm -p 127.0.0.1:3096:3096 -v plane-radar-dev:/data plane-radar:local
+docker run --rm -p 127.0.0.1:3096:3096 plane-radar:local
 ```
 
 The airport index is bundled. To rebuild it, download matching `airports.csv` and `runways.csv` from [OurAirports](https://ourairports.com/data/) and run `python3 tools/airports.py airports.csv runways.csv`. 仓库已附机场索引。如需更新，下载同一批次的两个 CSV，运行前面的 Python 命令。
